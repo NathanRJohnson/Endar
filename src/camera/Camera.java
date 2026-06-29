@@ -45,6 +45,13 @@ public class Camera {
     offsetFromCenter.set(0, 0);
   }
 
+  public PVector screenToGlobalCoordinates(PApplet p, PVector screen) {
+    PVector pv = new PVector(screen.x - position.x, screen.y - position.y);
+    // System.out.printf("globalposition: %f, %f\n", position.x, position.y);
+    // System.out.printf("Screen: %f, %f  | Global: %f, %f\n", screen.x, screen.y, pv.x, pv.y);
+    return pv;
+  }
+
   public void zoom(MouseEvent event) {
     float direction = event.getCount();
     if (direction > 0) position.z -= 50;
