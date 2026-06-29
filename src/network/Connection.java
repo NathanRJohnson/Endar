@@ -147,7 +147,7 @@ public class Connection implements Runnable {
     }
 
     try {
-      Message message = new Message("", Message.DISCONNECT, senderId); // Message.DISCONNECT
+      Message message = new Message(Message.DISCONNECT, senderId); // Message.DISCONNECT
       // problems?
       synchronized (writeLock) {
         out.writeObject(message);

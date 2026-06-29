@@ -10,7 +10,12 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import processing.core.PApplet;
+
 public class Server implements Runnable {
+
+    private static int SERVER = 0;
+
     private ServerSocket server;
     private Map<Integer, Connection> connections;
     private Thread thread;
@@ -21,7 +26,7 @@ public class Server implements Runnable {
 
 
     public Server(String host, int port, int backlog) throws NetworkException {
-      nextClientId = 0;
+      nextClientId = 1;
         try {
             server = new ServerSocket(port, backlog, InetAddress.getByName(host));
         } catch (UnknownHostException e) {
@@ -52,20 +57,63 @@ public class Server implements Runnable {
 
     @Override
     public void run() {
-      while (!server.isClosed()) {
-        System.out.println("Waiting for connection!");
         try {
-          Connection newConnection = new Connection(server.accept());
-          Message handshakeJoin = new Message("", Message.JOIN, nextClientId);
-          connections.put(nextClientId++, newConnection);
-          System.out.println("Connection created to " + nextClientId);
-          newConnection.send(handshakeJoin);
+          receivePlayers();
+          
+          System.out.println("All players are here. Performing Setup.");
+
+          performGameSetup();
+
         } catch (SocketException e) {
           if (!e.getMessage().equals("Socket Closed")) {
             e.printStackTrace();
           }
         } catch (NetworkException | IOException e) {
           e.printStackTrace();
+        }
+    }
+
+    public void receivePlayers() throws NetworkException, IOException {
+      while (!server.isClosed() && nextClientId <= 2) {
+          System.out.println("Waiting for connection from player " + nextClientId);
+
+          Connection newConnection = new Connection(server.accept());
+          System.out.println("Connection created to " + nextClientId);
+          
+          Message handshakeJoin = new Message(Message.JOIN, SERVER);
+          handshakeJoin.put("PLAYER_ID", nextClientId);
+          connections.put(nextClientId++, newConnection);
+          newConnection.send(handshakeJoin);
+      }
+    }
+
+
+    public void performGameSetup() {
+      int[][] gameMap = map.Map.generateSerialzableMap(new PApplet(), 60, 60);
+      
+      Message setupMessage = new Message(Message.SETUP, SERVER);
+      setupMessage.put("MAP", gameMap);
+
+      broadcast(setupMessage);
+    }
+
+
+    public void broadcast(Message message) {
+      if (server.isClosed()) {
+        throw new IllegalStateException("Data not sent, server is offline.");
+      }
+      if (message == null) {
+        throw new IllegalArgumentException("null data");
+      }
+
+      synchronized (connectionsLock) {
+        for (Connection connection : connections.values()) {
+          try {
+            System.out.println("SERVER: Sending game setup message.");
+            connection.send(message);
+          } catch (NetworkException e) {
+            e.printStackTrace();
+          }
         }
       }
     }
@@ -136,7 +184,7 @@ public class Server implements Runnable {
         Message m = messages.pop();
 
         if (m.getType() == Message.JOIN) {
-          System.out.printf("player %d joined\n", m.getSenderId());
+          System.out.printf("player %d joined\n", nextClientId-1);
 
         }
       }
@@ -175,7 +223,5 @@ public class Server implements Runnable {
         System.out.println(e.getMessage());
         return;
       }
-
-      server.run();
     }
 }

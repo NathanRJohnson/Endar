@@ -1,4 +1,5 @@
 
+import map.Map;
 import network.Client;
 import network.Message;
 import network.NetworkException;
@@ -8,7 +9,9 @@ public class GameClient extends PApplet {
     String host;
     int port;
     Client client;
-    int serverAssignedId;
+    int serverAssignedId = -1;
+
+    Map gameMap;
 
     public void settings() {
         port = 80; // 10430
@@ -18,7 +21,7 @@ public class GameClient extends PApplet {
         try {
             client = new Client(host, port);
             System.out.println("Sending JOIN message to server");
-            client.send(new Message("JOIN", Message.JOIN, 1));
+            client.send(new Message(Message.JOIN, -1));
         } catch (NetworkException e) {
             System.out.println(e);
             return;
@@ -27,10 +30,12 @@ public class GameClient extends PApplet {
         while (true) {
             if (client.getConnection().hasMessage()) {
                 Message m = client.getConnection().getLatestMessage();
-                if (m.getType() == Message.JOIN){
-                    serverAssignedId = m.getSenderId();
-                    print("Join received from server. We are player " + serverAssignedId);
-                    break;
+                if (m.getType() == Message.JOIN) {
+                    serverAssignedId = (int) m.get("PLAYER_ID");
+                    print("Join received from server. We are player " + serverAssignedId + ".\n");
+                } else if (serverAssignedId > 0 && m.getType() == Message.SETUP) {
+                  gameMap = new Map((int[][]) m.get("MAP"));
+                  break;
                 }
             }
 
@@ -46,8 +51,7 @@ public class GameClient extends PApplet {
     }
 
     public void draw() {
-      this.background(55);
-      
+      gameMap.display(this);
     }
 
     public static void main(String[] args) {
