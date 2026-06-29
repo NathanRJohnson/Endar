@@ -1,9 +1,11 @@
 
+import camera.Camera;
 import map.Map;
 import network.Client;
 import network.Message;
 import network.NetworkException;
 import processing.core.PApplet;
+import processing.event.MouseEvent;
 
 public class GameClient extends PApplet {
     String host;
@@ -12,6 +14,7 @@ public class GameClient extends PApplet {
     int serverAssignedId = -1;
 
     Map gameMap;
+    Camera camera;
 
     public void settings() {
         port = 80; // 10430
@@ -47,10 +50,25 @@ public class GameClient extends PApplet {
         }
 
         // ------------------------------------------------------------------------------------------------------------
-        size(600, 600);
+        size(600, 600, P3D);
+        camera = new Camera((1-serverAssignedId) * 600, (1-serverAssignedId) * 600);
+    }
+
+    public void mousePressed() {
+      camera.startDrag(this);
+    }
+
+    public void mouseReleased() {
+      camera.endDrag();
+    }
+
+    public void mouseWheel(MouseEvent event) {
+      camera.zoom(event);
     }
 
     public void draw() {
+      background(0, 100, 0);
+      camera.update(this);
       gameMap.display(this);
     }
 
