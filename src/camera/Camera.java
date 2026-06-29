@@ -2,6 +2,7 @@ package camera;
 
 import processing.core.PApplet;
 import processing.core.PVector;
+import processing.event.MouseEvent;
 
 public class Camera {
   private PVector position; // relative to what -- global x,y??
@@ -18,7 +19,7 @@ public class Camera {
   }
 
   public void update(PApplet p) {
-    p.translate(position.x + offsetFromCenter.x, position.y + offsetFromCenter.y);
+    p.translate(position.x + offsetFromCenter.x, position.y + offsetFromCenter.y, position.z);
     drag(p);
   }
 
@@ -38,8 +39,15 @@ public class Camera {
     isDragging = false;
     position.set(
       position.x + offsetFromCenter.x,
-      position.y + offsetFromCenter.y
+      position.y + offsetFromCenter.y,
+      position.z
     );
     offsetFromCenter.set(0, 0);
+  }
+
+  public void zoom(MouseEvent event) {
+    float direction = event.getCount();
+    if (direction > 0) position.z -= 50;
+    if (direction < 0) position.z += 50;
   }
 }

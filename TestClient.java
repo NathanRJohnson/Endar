@@ -1,4 +1,5 @@
 import processing.core.PApplet;
+import processing.event.MouseEvent;
 import camera.Camera;
 import map.Map;
 
@@ -8,7 +9,7 @@ public class TestClient extends PApplet {
   private Camera camera;
 
   public void settings() {
-    size(600, 600);
+    size(600, 600, P3D);
     int[][] imap = Map.generateSerialzableMap(this, 120, 120);
     
     // for (int i = 0; i < imap.length; i++) {
@@ -29,6 +30,10 @@ public class TestClient extends PApplet {
 
   public void mouseReleased() {
     camera.endDrag();
+  }
+
+  public void mouseWheel(MouseEvent event) {
+    camera.zoom(event);
   }
 
   public void draw() {
