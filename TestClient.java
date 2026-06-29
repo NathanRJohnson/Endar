@@ -1,13 +1,15 @@
 import processing.core.PApplet;
+import camera.Camera;
 import map.Map;
 
 public class TestClient extends PApplet {
   
   private Map map;
+  private Camera camera;
 
   public void settings() {
     size(600, 600);
-    int[][] imap = Map.generateSerialzableMap(this, 60, 60);
+    int[][] imap = Map.generateSerialzableMap(this, 120, 120);
     
     // for (int i = 0; i < imap.length; i++) {
     //   for (int j = 0; j < imap[0].length; j++) {
@@ -18,9 +20,20 @@ public class TestClient extends PApplet {
 
 
     map = new Map(imap);
+    camera = new Camera(300, 300);
+  }
+
+  public void mousePressed() {
+    camera.startDrag(this);
+  }
+
+  public void mouseReleased() {
+    camera.endDrag();
   }
 
   public void draw() {
+    background(0, 100, 0);
+    camera.update(this);
     map.display(this);
   }
 
