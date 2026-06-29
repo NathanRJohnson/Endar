@@ -1,0 +1,38 @@
+{
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "GameClient",
+      "request": "launch",
+      "mainClass": "GameClient",
+      "projectName": "RTS_b3294ea3",
+      "vmArgs": "-Djava.library.path=\"C:/Program Files/processing-4.0b6/core/library/windows-amd64\""
+
+    },
+    {
+      "type": "java",
+      "name": "Server",
+      "request": "launch",
+      "mainClass": "network.Server",
+      "projectName": "RTS_b3294ea3"
+    },
+    {
+      "type": "java",
+      "name": "TestClient",
+      "request": "launch",
+      "mainClass": "TestClient",
+      "projectName": "RTS_b3294ea3",
+      "vmArgs": "-Djava.library.path=\"C:/Program Files/processing-4.0b6/core/library/windows-amd64\""
+    },
+    {
+      "type": "java",
+      "name": "Current File",
+      "request": "launch",
+      "mainClass": "${file}"
+    }
+  ]
+}
