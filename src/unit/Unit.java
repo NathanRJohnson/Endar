@@ -16,7 +16,7 @@ public class Unit {
     if (team == 1) {
       p.fill(255, 0, 0);
     } else {
-      p.fill(0, 255, 0);
+      p.fill(0, 0, 255);
     }
     p.ellipse(position.x, position.y, 40, 40);
   }

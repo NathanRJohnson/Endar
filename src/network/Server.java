@@ -64,6 +64,10 @@ public class Server implements Runnable {
 
           performGameSetup();
 
+          while (!server.isClosed()) {
+            processMessages();
+          }
+
         } catch (SocketException e) {
           if (!e.getMessage().equals("Socket Closed")) {
             e.printStackTrace();
@@ -114,6 +118,20 @@ public class Server implements Runnable {
           } catch (NetworkException e) {
             e.printStackTrace();
           }
+        }
+      }
+    }
+
+    public void broadcastOthers(Message message) {
+      for (Map.Entry<Integer, Connection> entry : connections.entrySet()) {
+        if (message.getSenderId() == entry.getKey()) {
+          continue;
+        }
+
+        try {
+          entry.getValue().send(message);
+        } catch (NetworkException e) {
+          e.printStackTrace();
         }
       }
     }
@@ -181,11 +199,17 @@ public class Server implements Runnable {
       collectMessages();
 
       while (!messages.isEmpty()) {
-        Message m = messages.pop();
+        Message message = messages.pop();
 
-        if (m.getType() == Message.JOIN) {
-          System.out.printf("player %d joined\n", nextClientId-1);
-
+        switch(message.getType()) {
+          case Message.JOIN:
+            System.out.printf("player %d joined\n", nextClientId - 1);
+            continue;
+          
+          case Message.SPAWN_COMMAND:
+            System.out.println("Got spawn command from " + message.getSenderId());
+            message.put("TEAM", message.getSenderId());
+            broadcast(message);
         }
       }
     }

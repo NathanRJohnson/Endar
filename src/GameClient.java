@@ -1,20 +1,25 @@
 
+import java.util.HashSet;
+
 import camera.Camera;
 import map.Map;
 import network.Client;
 import network.Message;
 import network.NetworkException;
 import processing.core.PApplet;
+import processing.core.PVector;
 import processing.event.MouseEvent;
+import unit.Unit;
 
 public class GameClient extends PApplet {
-    String host;
-    int port;
-    Client client;
-    int serverAssignedId = -1;
+    private String host;
+    private int port;
+    private Client client;
+    private int serverAssignedId = -1;
 
-    Map gameMap;
-    Camera camera;
+    private Map gameMap;
+    private Camera camera;
+    private HashSet<Unit> units;
 
     public void settings() {
         port = 80; // 10430
@@ -52,9 +57,30 @@ public class GameClient extends PApplet {
         // ------------------------------------------------------------------------------------------------------------
         size(600, 600, P3D);
         camera = new Camera((1-serverAssignedId) * 600, (1-serverAssignedId) * 600);
+        units = new HashSet<>();
+    }
+
+    public void setup() {
+      ortho();
+    }
+
+    public void draw() {
+      background(0, 100, 0);
+      camera.update(this);
+      gameMap.display(this);
+      for (Unit u : units) {
+        u.display(this);
+      }
+      syncToServer();
     }
 
     public void mousePressed() {
+      if (this.mouseButton == LEFT) camera.startDrag(this);
+      if (this.mouseButton == RIGHT) {
+        PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
+        System.out.println("Requesting Unit Spawn");
+        submitSpawnCommand(1, globalPosition);
+      }
       camera.startDrag(this);
     }
 
@@ -66,10 +92,36 @@ public class GameClient extends PApplet {
       camera.zoom(event);
     }
 
-    public void draw() {
-      background(0, 100, 0);
-      camera.update(this);
-      gameMap.display(this);
+    public void syncToServer() {
+      if (client.getConnection().hasMessage()) {
+        Message serverMessage = client.getConnection().getLatestMessage();
+        
+        switch (serverMessage.getType()) {
+          case Message.SPAWN_COMMAND:
+            System.out.println("Spawning unit.");
+            handleSpawnCommand(serverMessage);
+            break;
+        }
+      }
+    }
+
+    public void submitSpawnCommand(int unitType, PVector position) {
+      Message command = new Message(Message.SPAWN_COMMAND, serverAssignedId);
+      command.put("UNIT", unitType);
+      command.put("POSITION", position);
+
+      try {
+        client.getConnection().send(command);
+      } catch (NetworkException e) {
+        e.printStackTrace();
+      }
+    }
+
+    public void handleSpawnCommand(Message command) {
+      PVector unitPosition = (PVector) command.get("POSITION");
+      Unit u = new Unit(unitPosition.x, unitPosition.y, (int) command.get("TEAM"));
+      units.add(u);
+      System.out.println("Unit created!");
     }
 
     public static void main(String[] args) {

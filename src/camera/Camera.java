@@ -11,7 +11,7 @@ public class Camera {
   private PVector dragStart, dragEnd;
 
   public Camera(float x, float y) {
-    position = new PVector(x, y);
+    position = new PVector(x, y, 1);
     offsetFromCenter = new PVector();
     isDragging = false;
     dragStart = new PVector();
@@ -19,7 +19,13 @@ public class Camera {
   }
 
   public void update(PApplet p) {
-    p.translate(position.x + offsetFromCenter.x, position.y + offsetFromCenter.y, position.z);
+    p.translate(p.width/2, p.height/2);
+    p.scale(position.z);
+    p.translate(
+      position.x + offsetFromCenter.x,
+      position.y + offsetFromCenter.y,
+      0
+    );
     drag(p);
   }
 
@@ -45,16 +51,20 @@ public class Camera {
     offsetFromCenter.set(0, 0);
   }
 
-  public PVector screenToGlobalCoordinates(PApplet p, PVector screen) {
-    PVector pv = new PVector(screen.x - position.x, screen.y - position.y);
-    // System.out.printf("globalposition: %f, %f\n", position.x, position.y);
-    // System.out.printf("Screen: %f, %f  | Global: %f, %f\n", screen.x, screen.y, pv.x, pv.y);
-    return pv;
+  public PVector screenToWorldCoordinates(PApplet p, PVector screen) {
+    /**
+     * screen coord normalized to center, normalized by zoom, offset by camera position.
+     * I think.
+     */
+    return new PVector(
+      (float) (screen.x - p.width / 2) / position.z - position.x, 
+      (float) (screen.y - p.height / 2) / position.z - position.y
+    );
   }
 
   public void zoom(MouseEvent event) {
     float direction = event.getCount();
-    if (direction > 0) position.z -= 50;
-    if (direction < 0) position.z += 50;
+    if (direction > 0 && position.z > 0.8) position.z -= 0.2;
+    if (direction < 0 && position.z < 2) position.z += 0.2;
   }
 }
