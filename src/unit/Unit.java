@@ -10,7 +10,8 @@ public class Unit {
 
   private PVector currentCell;
   private PVector target;
-  private float speed, max_speed;
+  private float speed, maxSpeed;
+  private PVector velocity, acceleration;
 
 
   public Unit(float x, float y, int team) {
@@ -18,21 +19,38 @@ public class Unit {
     this.team = team;
     this.isSelected = false;
     this.speed = 3;
-    this.max_speed = 5;
+    this.maxSpeed = 5;
+    this.velocity = new PVector();
+    this.acceleration = new PVector();
   }
 
-  // public void update() {
-    
-  // }
+  public void update() {
+    velocity.add(acceleration);
+    velocity.limit(maxSpeed);
+    position.add(velocity);
+    acceleration.mult(0);
+    move();
+  }
 
-  // public void move() {
-  //   if (target == null) {
-  //     return;
-  //   }
-  //   PVector normalized_distance = PVector.sub(position, target).normalize();
-  //   normalized_distance.mult(speed); 
-  //   normalized_distance.limit(max_speed);
-  // }
+  public void move() {
+    if (target == null) {
+      return;
+    }
+
+    float distanceToTarget = PVector.dist(target, position);
+    // TODO: arbitrary distance needs to be thought about more
+    if (distanceToTarget <= 10) {
+      target = null;
+      velocity.mult(0);
+      return;
+    }
+
+    PVector desired = PVector.sub(target, position).normalize();
+    desired.mult(speed);
+    PVector steer = PVector.sub(desired, this.velocity);
+    steer.limit(maxSpeed);
+    this.acceleration.add(steer);
+  }
 
   public boolean isClicked(PVector click) {
     return (click.x > position.x - 20 && click.x < position.x + 20 
@@ -59,6 +77,10 @@ public class Unit {
 
   public PVector getPosition() {
     return this.position;
+  }
+
+  public void setTarget(PVector target) {
+    this.target = target;
   }
 
   public int team() {

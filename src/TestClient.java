@@ -61,6 +61,10 @@ public class TestClient extends PApplet {
       selectIsAdd = !selectIsAdd;
       System.out.println("selected is add: " + selectIsAdd);
     }
+    if (this.key == 'q' || this.key == 'Q') {
+      PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
+      um.issueMove(globalPosition);
+    }
   }
 
   public void mouseReleased() {

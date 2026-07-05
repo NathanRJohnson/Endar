@@ -2,6 +2,8 @@
 
 ## Next steps
 - Unit movement
+- Drag selection
+
 
 ## Unit Movement
 - create a state machine

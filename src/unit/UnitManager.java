@@ -44,15 +44,31 @@ public class UnitManager {
     }
   }
 
-  public void removeUnit() {
+  public void removeUnit() {}
 
+  public void issueMove(PVector target) {
+    for (Unit selectedUnit : selectedUnits) {
+      selectedUnit.setTarget(target);
+    }
   }
-
 
   public void update(PApplet p) {
     //TODO: boundary checks for moving units
     for (Unit unit : units) {
+      unit.update();
       unit.display(p);
+      //TODO: if unit is moving (via stateMachine)
+      updateUnitInStore(unit);
+    }
+  }
+
+  private void updateUnitInStore(Unit unit) {
+    PVector actualCell = unitStore.worldXYToCell(unit.getPosition());
+    PVector storedCell = unit.getPosition();
+    if (actualCell.x != storedCell.x || actualCell.y != storedCell.y) {
+      unitStore.remove(unit);
+      unitStore.add(unit);
+      unit.setCell(actualCell);
     }
   }
 
