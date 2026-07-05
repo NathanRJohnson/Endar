@@ -29,7 +29,6 @@ public class SpacialGrid {
 
   public void add(Unit unit) {
     PVector cell = worldXYToCell(unit.getPosition());
-    System.out.println("Unit added at " + cell.x + ", " + cell.y);
     cells[(int) cell.x][(int) cell.y].add(unit);
   }
 
@@ -41,7 +40,6 @@ public class SpacialGrid {
   public List<Unit> getUnitsNear(PVector worldCoordinates) {
     PVector centerCell = worldXYToCell(worldCoordinates);
     List<PVector> cellsToCheck = surroundingCells(centerCell);
-    System.out.println(cellsToCheck.size());
     cellsToCheck.add(centerCell);
     
     List<Unit> units = new ArrayList<>();
@@ -54,18 +52,20 @@ public class SpacialGrid {
   // TODO: once proper clickboxes are added, this impl will change
   public Unit getClickedUnit(PVector worldCoordinates) {
     Unit nearest = getNearestUnit(worldCoordinates);
-  
-    float d = PVector.dist(nearest.getPosition(), worldCoordinates);
-    if (d <= 20) {
-      return nearest;
+    
+    if (nearest != null){
+      float d = PVector.dist(nearest.getPosition(), worldCoordinates);
+      if (d <= 20) {
+        return nearest;
+      }
     }
+
     return null;
   }
 
   // TODO: should this throw an exception if not unit is found?
   private Unit getNearestUnit(PVector worldCoordinates) {
     List<Unit> units = getUnitsNear(worldCoordinates);
-    System.out.println("Found units: " + units.size());
     float minDistance = Float.POSITIVE_INFINITY;
     Unit closest = null;
     for (Unit unit : units) {

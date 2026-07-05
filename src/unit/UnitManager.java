@@ -34,11 +34,14 @@ public class UnitManager {
     unit.select();
   }
 
-  public void createUnit(PVector position, int team) { // takes a unit order
+
+  public void addUnit(PVector position, int team) { // takes a unit order
     Unit newUnit = new Unit(position.x, position.y, team);
-    unitStore.add(newUnit);
     units.add(newUnit);
-    newUnit.setCell(unitStore.worldXYToCell(position));
+    if (team == this.team) {
+      unitStore.add(newUnit);
+      newUnit.setCell(unitStore.worldXYToCell(position));
+    }
   }
 
   public void removeUnit() {

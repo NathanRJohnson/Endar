@@ -1,6 +1,4 @@
 
-import java.util.HashSet;
-
 import camera.Camera;
 import map.Map;
 import network.Client;
@@ -10,6 +8,7 @@ import processing.core.PApplet;
 import processing.core.PVector;
 import processing.event.MouseEvent;
 import unit.Unit;
+import unit.UnitManager;
 
 public class GameClient extends PApplet {
     private String host;
@@ -19,7 +18,10 @@ public class GameClient extends PApplet {
 
     private Map gameMap;
     private Camera camera;
-    private HashSet<Unit> units;
+    private UnitManager unitManager;
+
+    // test vars
+    boolean selectIsAdd;
 
     public void settings() {
         port = 80; // 10430
@@ -57,7 +59,7 @@ public class GameClient extends PApplet {
         // ------------------------------------------------------------------------------------------------------------
         size(600, 600, P3D);
         camera = new Camera((1-serverAssignedId) * 600, (1-serverAssignedId) * 600);
-        units = new HashSet<>();
+        unitManager = new UnitManager(new PVector(600, 600), serverAssignedId);
     }
 
     public void setup() {
@@ -68,9 +70,7 @@ public class GameClient extends PApplet {
       background(0, 100, 0);
       camera.update(this);
       gameMap.display(this);
-      for (Unit u : units) {
-        u.display(this);
-      }
+      unitManager.update(this);
       syncToServer();
     }
 
@@ -78,8 +78,12 @@ public class GameClient extends PApplet {
       if (this.mouseButton == LEFT) camera.startDrag(this);
       if (this.mouseButton == RIGHT) {
         PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
-        System.out.println("Requesting Unit Spawn");
-        submitSpawnCommand(1, globalPosition);
+
+        Unit unit = unitManager.getOwnedUnitByCoordinate(globalPosition);
+        if (unit != null) {
+          unitManager.selectUnit(unit, selectIsAdd);
+          System.out.println(unit);
+        }
       }
       camera.startDrag(this);
     }
@@ -90,6 +94,18 @@ public class GameClient extends PApplet {
 
     public void mouseWheel(MouseEvent event) {
       camera.zoom(event);
+    }
+
+    public void keyPressed() {
+      if (this.key == 'm' || this.key == 'M') {
+        PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
+        System.out.println("Requesting Unit Spawn");
+        submitSpawnCommand(1, globalPosition);
+      }
+      if (this.key == 't' || this.key == 'T') {
+        selectIsAdd = !selectIsAdd;
+        System.out.println("selected is add: " + selectIsAdd);
+      }
     }
 
     public void syncToServer() {
@@ -119,8 +135,7 @@ public class GameClient extends PApplet {
 
     public void handleSpawnCommand(Message command) {
       PVector unitPosition = (PVector) command.get("POSITION");
-      Unit u = new Unit(unitPosition.x, unitPosition.y, (int) command.get("TEAM"));
-      units.add(u);
+      unitManager.addUnit(unitPosition, (int) command.get("TEAM"));
       System.out.println("Unit created!");
     }
 

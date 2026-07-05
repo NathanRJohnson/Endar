@@ -35,13 +35,9 @@ public class Unit {
   // }
 
   public boolean isClicked(PVector click) {
-    if (click.x > position.x - 20 && click.x < position.x + 20 
+    return (click.x > position.x - 20 && click.x < position.x + 20 
         && click.y > position.y - 20 && click.y < position.y + 20
-    ) {
-      System.out.println("I've been selected!");
-      return true;
-    }
-    return false;
+    );
   }
 
   public void select() {
