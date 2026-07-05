@@ -15,6 +15,7 @@ public class TestClient extends PApplet {
 
   // test vars
   boolean selectIsAdd;
+  int serverUnitId = 0;
   
   public void settings() {
     size(600, 600, P3D);
@@ -55,7 +56,7 @@ public class TestClient extends PApplet {
   public void keyPressed() {
     if (this.key == 'm' || this.key == 'M') {
       PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
-      um.addUnit(globalPosition, 1); 
+      um.addUnit(serverUnitId++, globalPosition, 1); 
     }
     if (this.key == 't' || this.key == 'T') {
       selectIsAdd = !selectIsAdd;
@@ -63,7 +64,7 @@ public class TestClient extends PApplet {
     }
     if (this.key == 'q' || this.key == 'Q') {
       PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
-      um.issueMove(globalPosition);
+      um.issueMove(um.getSelectedIds(), globalPosition);
     }
   }
 

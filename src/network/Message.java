@@ -13,6 +13,7 @@ public class Message implements Serializable {
   public static final int JOIN = 0;
   public static final int SETUP = 100;
   public static final int SPAWN_COMMAND = 1;
+  public static final int MOVE_COMMAND = 2;
 
 
   public Message(int type, int senderId) {

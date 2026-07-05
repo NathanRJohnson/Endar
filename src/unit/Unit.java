@@ -4,6 +4,8 @@ import processing.core.PApplet;
 import processing.core.PVector;
 
 public class Unit {
+  private final int id;
+
   private PVector position;
   private int team;
   private boolean isSelected;
@@ -14,7 +16,8 @@ public class Unit {
   private PVector velocity, acceleration;
 
 
-  public Unit(float x, float y, int team) {
+  public Unit(int id, float x, float y, int team) {
+    this.id = id;
     this.position = new PVector(x, y);
     this.team = team;
     this.isSelected = false;
@@ -33,10 +36,11 @@ public class Unit {
   }
 
   public void move() {
+    // System.out.println("Are we moving to " + target + "?");
     if (target == null) {
       return;
     }
-
+    
     float distanceToTarget = PVector.dist(target, position);
     // TODO: arbitrary distance needs to be thought about more
     if (distanceToTarget <= 10) {
@@ -81,6 +85,10 @@ public class Unit {
 
   public void setTarget(PVector target) {
     this.target = target;
+  }
+
+  public int id() {
+    return id;
   }
 
   public int team() {

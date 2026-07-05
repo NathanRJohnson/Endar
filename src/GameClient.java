@@ -1,3 +1,4 @@
+import java.util.HashSet;
 
 import camera.Camera;
 import map.Map;
@@ -9,6 +10,7 @@ import processing.core.PVector;
 import processing.event.MouseEvent;
 import unit.Unit;
 import unit.UnitManager;
+
 
 public class GameClient extends PApplet {
     private String host;
@@ -99,12 +101,16 @@ public class GameClient extends PApplet {
     public void keyPressed() {
       if (this.key == 'm' || this.key == 'M') {
         PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
-        System.out.println("Requesting Unit Spawn");
         submitSpawnCommand(1, globalPosition);
       }
       if (this.key == 't' || this.key == 'T') {
         selectIsAdd = !selectIsAdd;
         System.out.println("selected is add: " + selectIsAdd);
+      }
+      if (this.key == 'q' || this.key == 'Q') {
+        PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
+        System.out.println("move command submitted!");
+        submitMoveCommand(unitManager.getSelectedIds(), globalPosition);
       }
     }
 
@@ -114,9 +120,11 @@ public class GameClient extends PApplet {
         
         switch (serverMessage.getType()) {
           case Message.SPAWN_COMMAND:
-            System.out.println("Spawning unit.");
             handleSpawnCommand(serverMessage);
             break;
+          case Message.MOVE_COMMAND:
+            System.out.println("Moving unit(s).");
+            handleMoveCommand(serverMessage);
         }
       }
     }
@@ -135,9 +143,36 @@ public class GameClient extends PApplet {
 
     public void handleSpawnCommand(Message command) {
       PVector unitPosition = (PVector) command.get("POSITION");
-      unitManager.addUnit(unitPosition, (int) command.get("TEAM"));
+      int team = (int) command.get("TEAM");
+      // TODO: this is pretty gross
+      if (team == serverAssignedId) {
+        unitManager.spawnUnit((int) command.get("ID"), unitPosition, team);
+      } else {
+        unitManager.addUnit((int) command.get("ID"), unitPosition, team);
+      }
       System.out.println("Unit created!");
     }
+
+    public void submitMoveCommand(HashSet<Integer> unitIds, PVector position) {
+      Message command = new Message(Message.MOVE_COMMAND, serverAssignedId);
+      command.put("UNIT_IDS", new HashSet<Integer>(unitIds));
+      command.put("TARGET", position);
+      System.out.println("Send units: " + unitIds);
+
+      try {
+        client.getConnection().send(command);
+      } catch (NetworkException e) {
+        e.printStackTrace();
+      }
+    }
+
+    public void handleMoveCommand(Message command) {
+      HashSet<Integer> units = (HashSet<Integer>) command.get("UNIT_IDS");
+      PVector target = (PVector) command.get("TARGET");
+      System.out.println("recieve units: " + units + ", target: " + target);
+      unitManager.issueMove(units, target);
+    }
+
 
     public static void main(String[] args) {
       String[] processingArgs = { "PaExample" };

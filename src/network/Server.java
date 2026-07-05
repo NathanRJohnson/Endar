@@ -23,10 +23,12 @@ public class Server implements Runnable {
     private ArrayDeque<Message> messages = new ArrayDeque<>();
 
     private int nextClientId;
+    private int nextUnitId;
 
 
     public Server(String host, int port, int backlog) throws NetworkException {
       nextClientId = 1;
+      nextUnitId = 0;
         try {
             server = new ServerSocket(port, backlog, InetAddress.getByName(host));
         } catch (UnknownHostException e) {
@@ -208,8 +210,15 @@ public class Server implements Runnable {
           
           case Message.SPAWN_COMMAND:
             System.out.println("Got spawn command from " + message.getSenderId());
+            message.put("ID", nextUnitId++);
             message.put("TEAM", message.getSenderId());
             broadcast(message);
+            continue;
+          
+          case Message.MOVE_COMMAND:
+            System.out.println("Got move command from " + message.getSenderId());
+            broadcast(message);
+            continue;
         }
       }
     }
