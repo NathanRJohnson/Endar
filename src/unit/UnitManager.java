@@ -33,7 +33,6 @@ public class UnitManager {
       selectedUnitIds.add(unit.id());
     }
     unit.select();
-    System.out.println("There are now " + selectedUnitIds.size() + " selected units.");
   }
 
   public void spawnUnit(int id, PVector position, int team) {
@@ -52,7 +51,7 @@ public class UnitManager {
 
   public void issueMove(HashSet<Integer> unitIds, PVector target) {
     for (Integer id : unitIds) {
-      units.get(id).setTarget(target);
+      units.get(id).MoveTo(target);
     }
   }
 

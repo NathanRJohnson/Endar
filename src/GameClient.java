@@ -105,11 +105,9 @@ public class GameClient extends PApplet {
       }
       if (this.key == 't' || this.key == 'T') {
         selectIsAdd = !selectIsAdd;
-        System.out.println("selected is add: " + selectIsAdd);
       }
       if (this.key == 'q' || this.key == 'Q') {
         PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
-        System.out.println("move command submitted!");
         submitMoveCommand(unitManager.getSelectedIds(), globalPosition);
       }
     }
@@ -150,14 +148,12 @@ public class GameClient extends PApplet {
       } else {
         unitManager.addUnit((int) command.get("ID"), unitPosition, team);
       }
-      System.out.println("Unit created!");
     }
 
     public void submitMoveCommand(HashSet<Integer> unitIds, PVector position) {
       Message command = new Message(Message.MOVE_COMMAND, serverAssignedId);
       command.put("UNIT_IDS", new HashSet<Integer>(unitIds));
       command.put("TARGET", position);
-      System.out.println("Send units: " + unitIds);
 
       try {
         client.getConnection().send(command);

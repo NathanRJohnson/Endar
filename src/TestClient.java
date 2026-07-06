@@ -22,7 +22,6 @@ public class TestClient extends PApplet {
     int[][] imap = Map.generateSerialzableMap(this, 120, 120);
     um = new UnitManager(new PVector(600,600), 1);
 
-
     map = new Map(imap);
     camera = new Camera(0, 0);
 
@@ -41,14 +40,13 @@ public class TestClient extends PApplet {
   }
 
   public void mousePressed() {
-    if (this.mouseButton == LEFT) camera.startDrag(this);
+    if (this.mouseButton == CENTER) camera.startDrag(this);
     if (this.mouseButton == RIGHT) {
       PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));
       
       Unit unit = um.getOwnedUnitByCoordinate(globalPosition);
       if (unit != null) {
         um.selectUnit(unit, selectIsAdd);
-        System.out.println(unit);
       }
     }
   }
@@ -60,7 +58,6 @@ public class TestClient extends PApplet {
     }
     if (this.key == 't' || this.key == 'T') {
       selectIsAdd = !selectIsAdd;
-      System.out.println("selected is add: " + selectIsAdd);
     }
     if (this.key == 'q' || this.key == 'Q') {
       PVector globalPosition = camera.screenToWorldCoordinates(this, new PVector(mouseX, mouseY));

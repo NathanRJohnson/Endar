@@ -1,5 +1,7 @@
 package unit;
 
+import java.util.HashMap;
+
 import processing.core.PApplet;
 import processing.core.PVector;
 
@@ -15,6 +17,8 @@ public class Unit {
   private float speed, maxSpeed;
   private PVector velocity, acceleration;
 
+  private StateMachine stateMachine;
+  private HashMap<State, Runnable> stateToAction;
 
   public Unit(int id, float x, float y, int team) {
     this.id = id;
@@ -25,6 +29,8 @@ public class Unit {
     this.maxSpeed = 5;
     this.velocity = new PVector();
     this.acceleration = new PVector();
+    stateMachine = setupStateMachine();
+    stateToAction = setupStateToActionMap();
   }
 
   public void update() {
@@ -32,11 +38,12 @@ public class Unit {
     velocity.limit(maxSpeed);
     position.add(velocity);
     acceleration.mult(0);
-    move();
+    stateToAction.get(stateMachine.currentState()).run();
   }
 
+  public void idle() {}
+
   public void move() {
-    // System.out.println("Are we moving to " + target + "?");
     if (target == null) {
       return;
     }
@@ -46,6 +53,7 @@ public class Unit {
     if (distanceToTarget <= 10) {
       target = null;
       velocity.mult(0);
+      stateMachine.handleEvent(Event.ARRIVE);
       return;
     }
 
@@ -83,8 +91,9 @@ public class Unit {
     return this.position;
   }
 
-  public void setTarget(PVector target) {
+  public void MoveTo(PVector target) {
     this.target = target;
+    stateMachine.handleEvent(Event.MOVE);
   }
 
   public int id() {
@@ -101,5 +110,25 @@ public class Unit {
   
   public PVector getCell(PVector cell) {
     return currentCell;
+  }
+
+  private StateMachine setupStateMachine() {
+    StateMachine sm = new StateMachine();
+    sm.addStateTransition(State.IDLE, State.MOVING, Event.MOVE);
+    sm.addStateTransition(State.MOVING, State.IDLE, Event.ARRIVE);
+
+    return sm;
+  }
+
+  private HashMap<State, Runnable> setupStateToActionMap() {
+    HashMap<State, Runnable> stateToAction = new HashMap<>();
+    stateToAction.put(State.MOVING, () -> move());
+    stateToAction.put(State.IDLE, () -> idle());
+
+    return stateToAction;
+  }
+
+  public void consume(Event event) {
+    stateMachine.handleEvent(event);
   }
 }
