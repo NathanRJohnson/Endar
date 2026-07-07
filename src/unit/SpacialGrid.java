@@ -13,7 +13,7 @@ public class SpacialGrid {
   private final ArrayList<Unit>[][] cells;
 
 
-  public SpacialGrid(int worldWidth, int worldHeight, int cellSize){
+  public SpacialGrid(int worldWidth, int worldHeight, int cellSize) {
     this.cellSize = cellSize;
     this.width = (worldWidth + cellSize - 1) / cellSize;
     this.height = (worldHeight + cellSize - 1) / cellSize;
@@ -110,6 +110,7 @@ public class SpacialGrid {
     for (int i = 0; i < width; i++) {
       for (int j = 0; j < height; j++) {
         p.noFill();
+        p.stroke(255);
         p.strokeWeight(2);
         p.rect(i * cellSize, j * cellSize, cellSize, cellSize);
       }

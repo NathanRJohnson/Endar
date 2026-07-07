@@ -1,7 +1,7 @@
 {
     "java.project.referencedLibraries": [
-        "C:/Program Files/processing-4.0b6/core/library/core.jar",
-        "C:/Program Files/processing-4.0b6/core/library/jogl-all.jar",
-        "C:/Program Files/processing-4.0b6/core/library/gluegen-rt.jar"
+        "C:/Program Files/Processing/app/resources/core/library/core-4.5.2.jar",
+        "C:/Program Files/Processing/app/resources/core/library/jogl-all-2.6.0.jar",
+        "C:/Program Files/Processing/app/resources/core/library/gluegen-rt-2.6.0.jar"
     ]
 }

@@ -6,12 +6,19 @@
   "configurations": [
     {
       "type": "java",
+      "name": "TestClient",
+      "request": "launch",
+      "mainClass": "TestClient",
+      "projectName": "Endar_b0ed7f30",
+      "vmArgs": "-Djava.library.path=\"C:/Program Files/Processing/app/resources/core/library/\""
+    },
+    {
+      "type": "java",
       "name": "GameClient",
       "request": "launch",
       "mainClass": "GameClient",
       "projectName": "RTS_b3294ea3",
-      "vmArgs": "-Djava.library.path=\"C:/Program Files/processing-4.0b6/core/library/windows-amd64\""
-
+      "vmArgs": "-Djava.library.path=\"C:/Program Files/Processing/app/resources/core/library/\""
     },
     {
       "type": "java",
@@ -26,7 +33,7 @@
       "request": "launch",
       "mainClass": "TestClient",
       "projectName": "RTS_b3294ea3",
-      "vmArgs": "-Djava.library.path=\"C:/Program Files/processing-4.0b6/core/library/windows-amd64\""
+      "vmArgs": "-Djava.library.path=\"C:/Program Files/Processing/app/resources/core/library/\""
     },
     {
       "type": "java",

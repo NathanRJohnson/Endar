@@ -19,8 +19,8 @@ public class TestClient extends PApplet {
   
   public void settings() {
     size(600, 600, P3D);
-    int[][] imap = Map.generateSerialzableMap(this, 120, 120);
-    um = new UnitManager(new PVector(600,600), 1);
+    int[][] imap = Map.generateSerializableMap(this, 120, 120);
+    um = new UnitManager(new PVector(1200,1200), 1);
 
     map = new Map(imap);
     camera = new Camera(0, 0);

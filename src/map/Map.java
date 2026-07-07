@@ -23,7 +23,7 @@ public class Map {
     }
   }
 
-  public static int[][] generateSerialzableMap(PApplet p, int rows, int cols) {
+  public static int[][] generateSerializableMap(PApplet p, int rows, int cols) {
     int[][] intMap = new int[rows][cols];
     int xOffset = 0, yOffset = 0;
     for (int x = 0; x < rows; x++) {

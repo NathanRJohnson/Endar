@@ -95,7 +95,7 @@ public class Server implements Runnable {
 
 
     public void performGameSetup() {
-      int[][] gameMap = map.Map.generateSerialzableMap(new PApplet(), 60, 60);
+      int[][] gameMap = map.Map.generateSerializableMap(new PApplet(), 60, 60);
       
       Message setupMessage = new Message(Message.SETUP, SERVER);
       setupMessage.put("MAP", gameMap);
